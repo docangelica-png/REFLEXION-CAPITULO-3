@@ -184,25 +184,22 @@
   </div>
 
 <script>
-  let audioCtx = null;
-  let intervaloMusica = null;
-  let musicaActiva = false;
-  let pasoAcorde = 0;
+  var audioCtx = null;
+  var intervaloMusica = null;
+  var musicaActiva = false;
+  var pasoAcorde = 0;
 
   function alternarMusica() {
-    const btn = document.getElementById('btn-musica');
+    var btn = document.getElementById('btn-musica');
     if (!musicaActiva) {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      var AudioContexto = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) { audioCtx = new AudioContexto(); }
+      if (audioCtx.state === 'suspended') { audioCtx.resume(); }
       musicaActiva = true;
       btn.classList.add('activa');
       btn.textContent = '⏸️ Pausar música de calma';
       tocarAcordeSuave();
-      intervaloMusica = setInterval(tocarAcordeSuave, 4000);
+      intervaloMusica = setInterval(tocarAcordeSuave, 3800);
     } else {
       musicaActiva = false;
       clearInterval(intervaloMusica);
@@ -213,17 +210,17 @@
 
   function tocarAcordeSuave() {
     if (!musicaActiva || !audioCtx) return;
-    const acordes = [
+    var acordes = [
       [261.63, 329.63, 392.00, 493.88],
       [220.00, 261.63, 329.63, 392.00],
       [174.61, 220.00, 261.63, 349.23],
       [196.00, 246.94, 293.66, 392.00]
     ];
-    const acorde = acordes[pasoAcorde % acordes.length];
+    var acorde = acordes[pasoAcorde % acordes.length];
     pasoAcorde++;
-    const ahora = audioCtx.currentTime;
+    var ahora = audioCtx.currentTime;
 
-    acorde.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    for (var i = 0; i < acorde.length; i++) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
       osc.type = 'sine';
