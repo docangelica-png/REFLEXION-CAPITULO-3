@@ -8,10 +8,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding: 25px 15px; background: linear-gradient(135deg, #f3f7fc, #dce8f7); font-family: Georgia, serif; color: #162b4d; display: flex; justify-content: center; }
   .hoja { background: #fff; max-width: 720px; width: 100%; padding: 35px 30px; border-radius: 20px; border: 2px solid #d4af37; box-shadow: 0 15px 40px rgba(22,43,77,0.14), inset 0 0 0 5px #fff, inset 0 0 0 6px #1d5ca8; }
-  .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e1ebf7; }
-  .btn-m { background: #eef5fc; border: 1.5px solid #1d5ca8; color: #123e78; padding: 8px 16px; border-radius: 25px; font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; cursor: pointer; }
-  .btn-m.activa { background: #1d5ca8; color: #fff; border-color: #d4af37; }
-  .barra input { border: 1px solid #b8d0eb; border-radius: 20px; padding: 7px 14px; font-family: Georgia, serif; font-size: 13.5px; width: 210px; outline: none; }
+  .barra { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e1ebf7; }
+  .barra input { border: 1px solid #b8d0eb; border-radius: 20px; padding: 7px 14px; font-family: Georgia, serif; font-size: 13.5px; width: 230px; outline: none; }
   .cabecera { text-align: center; margin-bottom: 24px; }
   .sello { display: inline-block; padding: 5px 18px; border-radius: 30px; background: #eef5fc; border: 1.5px solid #1d5ca8; color: #123666; font-size: 12px; letter-spacing: 2px; font-weight: bold; }
   h1 { font-size: 34px; color: #0f2547; margin: 8px 0 4px 0; }
@@ -32,13 +30,12 @@
   .volver { font-size: 13px; color: #4b6587; margin-top: 12px; font-style: italic; }
   .chispa { position: fixed; pointer-events: none; font-size: 20px; animation: volar 1.1s ease-out forwards; z-index: 9999; }
   @keyframes volar { 0% { transform: translate(0,0) scale(0.5); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1.4); opacity: 0; } }
-  @media print { body { background: #fff; padding: 0; } .hoja { box-shadow: none; } .pie, .btn-l, .btn-m { display: none; } .barra input { border: none; font-weight: bold; } }
+  @media print { body { background: #fff; padding: 0; } .hoja { box-shadow: none; } .pie, .btn-l { display: none; } .barra input { border: none; font-weight: bold; } }
 </style>
 </head>
 <body>
 <div class="hoja">
   <div class="barra">
-    <button class="btn-m" id="bm" onclick="musica()">🎵 Activar música de calma</button>
     <input type="text" id="nom" placeholder="Escribe tu nombre aquí..." oninput="saludar()">
   </div>
   <div class="cabecera">
@@ -75,34 +72,6 @@
   </div>
 </div>
 <script>
-  var ctx = null, tmr = null, on = false, paso = 0;
-  function musica() {
-    var b = document.getElementById('bm');
-    if (!on) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!ctx) ctx = new AC();
-      if (ctx.state === 'suspended') ctx.resume();
-      on = true; b.classList.add('activa'); b.textContent = '⏸️ Pausar música';
-      acorde(); tmr = setInterval(acorde, 3500);
-    } else {
-      on = false; clearInterval(tmr); b.classList.remove('activa'); b.textContent = '🎵 Activar música de calma';
-    }
-  }
-  function acorde() {
-    if (!on || !ctx) return;
-    var notas = [[261.6,329.6,392,493.8],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.6,392]];
-    var n = notas[paso % 4]; paso++;
-    var t = ctx.currentTime;
-    for (var i = 0; i < 4; i++) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(n[i], t + i * 0.2);
-      g.gain.setValueAtTime(0.001, t + i * 0.2);
-      g.gain.exponentialRampToValueAtTime(0.15, t + i * 0.2 + 0.5);
-      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.2 + 3.2);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t + i * 0.2); o.stop(t + i * 0.2 + 3.3);
-    }
-  }
   function saludar() {
     var n = document.getElementById('nom').value.trim();
     document.getElementById('sal').textContent = n ? 'Bienvenido(a) a tu espacio de reflexión, ' + n : '';
@@ -119,10 +88,17 @@
   function hablar(txt) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      var m = new SpeechSynthesisUtterance(txt); m.lang = 'es-ES'; m.rate = 0.94;
+      var m = new SpeechSynthesisUtterance(txt);
+      var voces = window.speechSynthesis.getVoices();
+      var latina = voces.find(function(v){ return v.lang.indexOf('es-MX') > -1 || v.lang.indexOf('es-CO') > -1 || v.lang.indexOf('es-US') > -1 || v.name.indexOf('Sabina') > -1 || v.name.indexOf('Paulina') > -1; });
+      if (latina) m.voice = latina;
+      m.lang = 'es-MX';
+      m.rate = 0.88;
+      m.pitch = 1.05;
       window.speechSynthesis.speak(m);
     }
   }
+  if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
   function brillo(e) {
     var ic = ['✨','💙','⭐'];
     for (var i = 0; i < 20; i++) {
