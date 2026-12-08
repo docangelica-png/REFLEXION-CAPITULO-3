@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Interactivo: Para Reflexionar</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 30px 15px;
+    background: linear-gradient(135deg, #f3f7fc 0%, #dce8f7 100%);
+    font-family: Georgia, serif; color: #162b4d;
+    display: flex; justify-content: center;
+  }
+  .hoja {
+    background: #ffffff; max-width: 740px; width: 100%;
+    padding: 40px 35px; border-radius: 20px; border: 2px solid #d4af37;
+    box-shadow: 0 15px 40px rgba(22, 43, 77, 0.14), inset 0 0 0 6px #ffffff, inset 0 0 0 7px #1d5ca8;
+  }
+  .barra-sensorial {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 22px;
+    padding-bottom: 14px; border-bottom: 1px solid #e1ebf7;
+  }
+  .btn-musica {
+    background: linear-gradient(135deg, #eef5fc, #dce9f9);
+    border: 1.5px solid #1d5ca8; color: #123e78;
+    padding: 8px 16px; border-radius: 25px; font-family: Georgia, serif;
+    font-size: 13.5px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;
+  }
+  .btn-musica.activa {
+    background: linear-gradient(135deg, #1d5ca8, #123e78);
+    color: #ffffff; border-color: #d4af37;
+    box-shadow: 0 0 15px rgba(29, 92, 168, 0.4);
+  }
+  .caja-nombre input {
+    border: 1px solid #b8d0eb; border-radius: 20px; padding: 7px 14px;
+    font-family: Georgia, serif; font-size: 13.5px; color: #162b4d;
+    outline: none; background: #f9fbfe; width: 220px;
+  }
+  .caja-nombre input:focus { border-color: #d4af37; background: #ffffff; }
+  .cabecera { text-align: center; margin-bottom: 26px; }
+  .sello {
+    display: inline-block; padding: 5px 20px; border-radius: 30px;
+    background: #eef5fc; border: 1.5px solid #1d5ca8; color: #123666;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 10px; font-weight: bold;
+  }
+  h1 { font-size: 36px; color: #0f2547; margin: 5px 0 6px 0; letter-spacing: 1px; }
+  .adorno { color: #d4af37; font-size: 22px; margin: 8px 0; }
+  .saludo-personal { font-size: 17px; color: #1d5ca8; font-weight: bold; margin-bottom: 6px; }
+  .intro { font-size: 15.5px; color: #2d466b; max-width: 530px; margin: 0 auto; line-height: 1.55; }
+  .tarjeta {
+    background: #f9fbfe; border: 1.5px solid #b8d0eb; border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 18px; transition: all 0.3s ease;
+  }
+  .tarjeta:focus-within {
+    border-color: #d4af37; background: #ffffff;
+    box-shadow: 0 0 22px rgba(29, 92, 168, 0.25); transform: translateY(-2px);
+  }
+  .encabezado-tarjeta {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .titulo-p { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 16px; color: #0f2547; flex: 1; }
+  .num-azul {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #2b74c7, #123e78); border: 1.5px solid #d4af37;
+    color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
+  }
+  .btn-leer {
+    background: #ffffff; border: 1.5px solid #1d5ca8; color: #123e78;
+    padding: 5px 12px; border-radius: 20px; font-family: Georgia, serif;
+    font-size: 12.5px; font-weight: bold; cursor: pointer;
+  }
+  .btn-leer:hover { background: #e6f0fa; }
+  textarea {
+    width: 100%; min-height: 82px; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid #b8d0eb; background: #ffffff; font-family: Georgia, serif;
+    font-size: 15px; color: #162b4d; line-height: 1.6; outline: none; resize: vertical;
+  }
+  textarea::placeholder { color: #829ab8; font-style: italic; }
+  textarea:focus { border-color: #1d5ca8; }
+  .tarjeta-sorpresa {
+    display: none;
+    background: linear-gradient(180deg, #f2f7fd 0%, #e3eefb 100%);
+    border: 2px solid #d4af37; border-radius: 16px; padding: 22px;
+    margin: 22px 0; text-align: center;
+    box-shadow: 0 8px 24px rgba(22, 43, 77, 0.12);
+  }
+  .tarjeta-sorpresa h3 { margin: 0 0 8px 0; color: #0f2547; font-size: 20px; }
+  .tarjeta-sorpresa p { margin: 0; color: #2d466b; font-style: italic; font-size: 15.5px; line-height: 1.5; }
+  .pie { text-align: center; margin-top: 24px; }
+  .botones-finales { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    background: linear-gradient(135deg, #1d5ca8, #0f2d59); color: #ffffff; border: 1.5px solid #d4af37;
+    padding: 15px 28px; font-family: Georgia, serif; font-size: 15.5px; font-weight: bold;
+    border-radius: 40px; cursor: pointer; box-shadow: 0 6px 20px rgba(15, 45, 89, 0.3);
+  }
+  .btn-secundario {
+    background: #ffffff; color: #123e78; border: 1.5px solid #1d5ca8;
+    padding: 14px 26px; font-family: Georgia, serif; font-size: 15.5px; font-weight: bold;
+    border-radius: 40px; cursor: pointer;
+  }
+  .btn:hover, .btn-secundario:hover { transform: scale(1.03); }
+  .nota-volver { font-size: 13px; color: #4b6587; margin-top: 14px; font-style: italic; }
+  .chispa {
+    position: fixed; pointer-events: none; font-size: 22px;
+    animation: volar 1.2s ease-out forwards; z-index: 9999;
+  }
+  @keyframes volar {
+    0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)) scale(1.4); opacity: 0; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .hoja { box-shadow: none; border: 2px solid #1d5ca8; }
+    .pie, .btn-leer, .btn-musica { display: none; }
+    .caja-nombre input { border: none; font-weight: bold; background: transparent; }
+  }
+</style>
+</head>
+<body>
+  <div class="hoja">
+    <div class="barra-sensorial">
+      <button class="btn-musica" id="btn-musica" onclick="alternarMusica()">🎵 Activar música de calma</button>
+      <div class="caja-nombre">
+        <input type="text" id="nombre-lector" placeholder="Escribe tu nombre aquí..." oninput="actualizarSaludo()">
+      </div>
+    </div>
+
+    <div class="cabecera">
+      <div class="sello">✦ Taller Interactivo ✦</div>
+      <h1>PARA REFLEXIONAR</h1>
+      <div class="adorno">❧ ♡ ❧</div>
+      <div class="saludo-personal" id="saludo"></div>
+      <p class="intro">Tómate unos minutos para pensar en estas preguntas. Escribe tus respuestas y, si lo deseas, escúchalas en voz alta:</p>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-tarjeta">
+        <div class="titulo-p"><div class="num-azul">1</div>¿Qué experiencias de mi vida han influido en mi manera de pensar y actuar?</div>
+        <button class="btn-leer" onclick="leerCampo('p1', 'Pregunta 1')">🔊 Escuchar</button>
+      </div>
+      <textarea id="p1" placeholder="Escribe aquí tu reflexión..."></textarea>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-tarjeta">
+        <div class="titulo-p"><div class="num-azul">2</div>¿Hay alguna situación de mi pasado que hoy comprendo de una manera diferente?</div>
+        <button class="btn-leer" onclick="leerCampo('p2', 'Pregunta 2')">🔊 Escuchar</button>
+      </div>
+      <textarea id="p2" placeholder="Escribe aquí tu reflexión..."></textarea>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-tarjeta">
+        <div class="titulo-p"><div class="num-azul">3</div>Cuando enfrento una dificultad, ¿suelo verla siempre de la misma manera?</div>
+        <button class="btn-leer" onclick="leerCampo('p3', 'Pregunta 3')">🔊 Escuchar</button>
+      </div>
+      <textarea id="p3" placeholder="Escribe aquí tu reflexión..."></textarea>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-tarjeta">
+        <div class="titulo-p"><div class="num-azul">4</div>¿Qué podría cambiar si aprendiera a mirar una situación desde otra perspectiva?</div>
+        <button class="btn-leer" onclick="leerCampo('p4', 'Pregunta 4')">🔊 Escuchar</button>
+      </div>
+      <textarea id="p4" placeholder="Escribe aquí tu reflexión..."></textarea>
+    </div>
+
+    <div class="tarjeta-sorpresa" id="sorpresa">
+      <h3 id="titulo-sorpresa">✨ ¡Felicitaciones por regalarte este espacio! ✨</h3>
+      <p>“Mirar tu historia con amor y comprensión es el primer paso para transformar tu presente.”</p>
+    </div>
+
+    <div class="pie">
+      <div class="botones-finales">
+        <button class="btn-secundario" onclick="leerTodo(event)">🔊 Escuchar mis reflexiones</button>
+        <button class="btn" onclick="completarYGuardar(event)">✨ Finalizar y Guardar en PDF ✨</button>
+      </div>
+      <div class="nota-volver">Cuando termines, cierra esta ventana para volver a tu libro.</div>
+    </div>
+  </div>
+
+<script>
+  let audioCtx = null;
+  let intervaloMusica = null;
+  let musicaActiva = false;
+  let pasoAcorde = 0;
+
+  function alternarMusica() {
+    const btn = document.getElementById('btn-musica');
+    if (!musicaActiva) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      musicaActiva = true;
+      btn.classList.add('activa');
+      btn.textContent = '⏸️ Pausar música de calma';
+      tocarAcordeSuave();
+      intervaloMusica = setInterval(tocarAcordeSuave, 4000);
+    } else {
+      musicaActiva = false;
+      clearInterval(intervaloMusica);
+      btn.classList.remove('activa');
+      btn.textContent = '🎵 Activar música de calma';
+    }
+  }
+
+  function tocarAcordeSuave() {
+    if (!musicaActiva || !audioCtx) return;
+    const acordes = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    const acorde = acordes[pasoAcorde % acordes.length];
+    pasoAcorde++;
+    const ahora = audioCtx.currentTime;
+
+    acorde.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
